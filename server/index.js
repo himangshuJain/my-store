@@ -163,3 +163,8 @@ mongoose.connect(process.env.MONGODB_URI, {
 .catch((err) => {
   console.error('MongoDB connection failed:', err);
 });
+// git remote add origin https://github.com/himangshuJain/my-store.git
+
+// git add .
+// git commit -m "describe your change"
+// git push
