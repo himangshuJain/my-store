@@ -1,0 +1,12 @@
+{
+  "name": "store-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "dependencies": {
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "mern-product-store": "file:..",
+    "mongoose": "^8.9.0"
+  }
+}
