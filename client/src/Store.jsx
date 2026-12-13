@@ -266,9 +266,9 @@ export default function Store({ config, path }) {
                 </span>
 
                 <h1>
-                  Discover<br />
-                  <span>Something</span><br />
-                  Exceptional<span className="store-dot">.</span>
+                  Wear Your<br />
+                  <span>Imagination</span><br />
+                  Make It Yours<span className="store-dot">.</span>
                 </h1>
 
                 <p>
