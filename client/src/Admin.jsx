@@ -26,11 +26,10 @@ export default function Admin({ config }) {
 
   return token
     ? <Dashboard token={token} config={config} logout={() => saveToken('')} />
-    : <Login onLogin={saveToken} />;
+    : <Login onLogin={saveToken} config={config} />;
 }
 
-function Login({ onLogin }) {
-  const [password, setPassword] = useState('');
+function Login({ onLogin, config }) {  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
