@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import { api, imageUrl, money } from './api.js';
 import { navigate } from './App.jsx';
@@ -25,6 +24,28 @@ function Link({ to, children, ...rest }) {
       {children}
     </a>
   );
+}
+
+// Your number with country code. A 10 digit number is treated as Indian (+91).
+function whatsappNumber(value) {
+  const digits = String(value || '').replace(/\D/g, '');
+  return digits.length === 10 ? `91${digits}` : digits;
+}
+
+// Opens a WhatsApp chat with you, with the product details already typed.
+function whatsappLink(product, config) {
+  const description = (product.description || '').trim();
+  const message = [
+    'Hi, I want to buy this product:',
+    '',
+    `*${product.name}*`,
+    `Price: ${money(product.price, config.currency)}`,
+    description &&
+      `Description: ${description.length > 500 ? `${description.slice(0, 500)}...` : description}`,
+    `Link: ${window.location.origin}/product/${product._id}`
+  ].filter((line) => line !== false).join('\n');
+
+  return `https://wa.me/${whatsappNumber(config.whatsapp)}?text=${encodeURIComponent(message)}`;
 }
 
 function Price({ product, currency }) {
@@ -365,8 +386,8 @@ export default function Store({ config, path }) {
               ) : (
                 <div className="store-grid">
                   {shown.map((p, i) => (
+                    <div key={p._id} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                     <Link
-                      key={p._id}
                       to={`/product/${p._id}`}
                       className="store-card"
                       style={{ '--card-index': i }}
@@ -397,6 +418,18 @@ export default function Store({ config, path }) {
                         <Price product={p} currency={config.currency} />
                       </div>
                     </Link>
+                    {config.whatsapp && p.inStock && (
+                      <a
+                        className="store-order-btn"
+                        href={whatsappLink(p, config)}
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ justifyContent: 'center', gap: 8, textDecoration: 'none' }}
+                      >
+                        Buy on WhatsApp
+                      </a>
+                    )}
+                    </div>
                   ))}
                 </div>
               )}
@@ -432,11 +465,6 @@ export default function Store({ config, path }) {
 function Detail({ product, config, onBack }) {
   const images = product.images?.length ? product.images : [];
   const [index, setIndex] = useState(0);
-
-  const message =
-    `Hi, I am interested in "${product.name}" ` +
-    `(${money(product.price, config.currency)}).\n` +
-    `${window.location.href}`;
 
   return (
     <section className="store-detail-page">
@@ -497,9 +525,9 @@ function Detail({ product, config, onBack }) {
               className="store-order-btn"
               target="_blank"
               rel="noreferrer"
-              href={`https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}`}
+              href={whatsappLink(product, config)}
             >
-              <span>Order on WhatsApp</span>
+              <span>Buy on WhatsApp</span>
               <span>↗</span>
             </a>
           ) : (
@@ -510,6 +538,7 @@ function Detail({ product, config, onBack }) {
 
           <p className="store-order-note">
             ✦ Contact us directly for ordering and availability.
+            {config.whatsapp && ` WhatsApp: +${whatsappNumber(config.whatsapp)}`}
           </p>
         </div>
       </article>
